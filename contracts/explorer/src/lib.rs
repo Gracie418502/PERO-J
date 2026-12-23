@@ -1,3 +1,29 @@
+//! # ExplorerContract
+//!
+//! Responsibilities:
+//! - **ABI registry** – register, update, and fetch `ContractMeta` for any
+//!   deployed Soroban contract.
+//! - **Decoded event log** – store human-readable events submitted by
+//!   allowlisted indexers (`submit_event` / `get_event` / `get_events`).
+//! - **Indexer allowlist** – manage which off-chain indexer accounts may submit
+//!   events.
+//! - **Council config** – admin transfer and TTL management.
+//!
+//! ## Out of scope
+//!
+//! Parimutuel betting pools, odds calculation, stake management, and
+//! prediction-market lifecycle (place_bet, get_odds, get_pool, MarketPool,
+//! submit_outcome, challenge_outcome) are **not** part of this contract.
+//! All such functionality lives in `contracts/market` (`MarketContract`),
+//! which is the single authority for prediction market state.
+//!
+//! Keeping these concerns separated means:
+//! - The explorer WASM binary stays small (pure registry + event log).
+//! - Frontend and oracle integrations cannot accidentally call betting
+//!   entry points on the wrong contract.
+//! - Fuzzing and invariant checking for financial state targets
+//!   `MarketContract` exclusively.
+
 #![no_std]
 use soroban_sdk::{
     contract, contracterror, contractimpl, contracttype, symbol_short,
@@ -38,6 +64,10 @@ pub const MAX_FUNCTIONS: u32 = 64;
 pub const MAX_PARAMS: u32 = 32;
 
 // ── Storage keys ─────────────────────────────────────────────────────────────
+//
+// ExplorerContract only stores registry and event-log data.
+// Prediction-market state (pools, bets, disputes) is stored exclusively by
+// MarketContract in contracts/market.
 #[contracttype]
 pub enum DataKey {
     Admin,
