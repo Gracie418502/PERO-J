@@ -32,6 +32,33 @@ jobs:
       - name: Run contract tests
         run: cargo test
 
+  market:
+    name: Market contract tests + invariant fuzz
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contracts/market
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libudev-dev pkg-config
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Run market unit tests
+        run: cargo test
+
+      - name: Run market invariant proptest (1 000+ sequences)
+        working-directory: contracts/market/fuzz
+        run: cargo test
+
   indexer:
     name: Indexer tests
     runs-on: ubuntu-latest
