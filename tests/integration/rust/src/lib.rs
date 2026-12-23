@@ -5,6 +5,15 @@
 //! Addresses issue #27 — no test covers host-function round-trips via the CLI.
 //! Addresses issue #28 — no test exercises the full WASM execution path.
 //!
+//! ## Contract boundary (issue #1288 / #1289)
+//!
+//! **ExplorerContract** (`contracts/explorer`) covers only ABI registry and
+//! decoded event log.  It has no `place_bet`, `get_odds`, `get_pool`, or
+//! `MarketPool` entry points; those live exclusively in **MarketContract**
+//! (`contracts/market`).  Any future integration tests for prediction-market
+//! operations (betting, outcome submission, claims) must target MarketContract,
+//! not ExplorerContract.
+//!
 //! # Design
 //!
 //! Each test drives the `stellar` CLI via [`assert_cmd`] to deploy and invoke
